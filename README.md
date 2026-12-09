@@ -31,3 +31,21 @@ The digest covers normalized reports (each independently hashed), their assertio
 No actual PE/ELF parsing, execution, loading, external tool integration, or malware verdicts. Family independence and subject hashes are supplied assertions, not authenticated facts; correlated tools can still agree on a wrong answer. No claim of validating reality or recording original source bytes. The schema uses four metadata fields only.
 
 AI-assisted portfolio reference with synthetic non-executable data and local CLI tests.
+
+## Local live report mode (Linux)
+
+`stream_reports.py` accepts report arrivals over stdin while running, then writes a new evidence snapshot by atomic rename after each accepted update. It reads report exports, not binaries. Use a dedicated input folder containing trusted, local report exports. The optional GNU readelf adapter accepts English `--file-header` output. An analyst supplies the subject SHA-256 from their trusted acquisition process; the adapter does not derive or validate the subject hash. To try the adapter with an existing authorized benign GNU readelf export, save just its header text as `incoming/header.txt`. Then:
+
+```sh
+python3 stream_reports.py --input-dir incoming --output live-evidence.json
+```
+
+Send one JSON object followed by a newline, replacing the demo digest with the known digest for your exported report:
+
+```json
+{"format":"gnu-readelf-header","file":"header.txt","sample":"my-report","subject_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+```
+
+For a second independent report, save one normalized report object (an entry from the `reports.json` array, not the whole document) as `incoming/reviewer.json` using the same sample and subject digest. Enter `{"format":"normalized","file":"reviewer.json"}` on the next line. The program prints an acknowledgment per event. Repeat the same analyzer/sample event after editing its input to update the evidence, or close stdin to exit. Keep family IDs honest; the mode trusts declarations of independence.
+
+The output must be outside the input folder. Valid events include raw report byte count and SHA-256 in addition to normalized evidence. `snapshot_sha256` covers the complete snapshot except that field; its existence is not external authentication. Malformed events leave the prior snapshot unchanged. Only paths to regular report files inside the given input directory are accepted, with no endpoint symlinks. The readelf adapter conservatively leaves `DYN` kind unset and only maps recognized machine labels. This is a local stream, not a deployed service, automatic folder watcher, restartable event store, or multiwriter service. The original batch analysis and verification commands are unchanged. Run tests with `python3 -m unittest -v`.
