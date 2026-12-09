@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "reports": [
+    {
+      "sample": "calc-demo",
+      "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "analyzer": "reporter-a",
+      "family": "header-lineage",
+      "facts": {
+        "format": "PE",
+        "architecture": "AMD64",
+        "kind": "application"
+      }
+    },
+    {
+      "sample": "calc-demo",
+      "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "analyzer": "reporter-a-ui",
+      "family": "header-lineage",
+      "facts": {
+        "format": "PE",
+        "architecture": "x64",
+        "kind": "application"
+      }
+    },
+    {
+      "sample": "calc-demo",
+      "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "analyzer": "reporter-b",
+      "family": "separate-parser",
+      "facts": {
+        "format": "pe",
+        "architecture": "x86",
+        "kind": "library"
+      }
+    },
+    {
+      "sample": "text-demo",
+      "subject_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "analyzer": "reporter-a",
+      "family": "header-lineage",
+      "facts": {
+        "format": "elf",
+        "architecture": "aarch64",
+        "byte_order": "little"
+      }
+    },
+    {
+      "sample": "text-demo",
+      "subject_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "analyzer": "reporter-c",
+      "family": "format-lineage",
+      "facts": {
+        "format": "ELF",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "sample": "archive-demo",
+      "subject_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "analyzer": "reporter-a",
+      "family": "header-lineage",
+      "facts": {
+        "format": "elf",
+        "architecture": "x86"
+      }
+    },
+    {
+      "sample": "archive-demo",
+      "subject_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "analyzer": "reporter-b",
+      "family": "separate-parser",
+      "facts": {
+        "format": "pe",
+        "architecture": "x86"
+      }
+    }
+  ]
+}

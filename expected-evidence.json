@@ -1,0 +1,333 @@
+{
+  "evidence": {
+    "reports": [
+      {
+        "normalized": {
+          "analyzer": "reporter-a",
+          "facts": {
+            "architecture": "x86",
+            "format": "ELF"
+          },
+          "family": "header-lineage",
+          "sample": "archive-demo",
+          "subject_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "sha256": "dac8bb8618140f59a7343d04f07d52d466e2bcab664094623c82194a40637b25"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-b",
+          "facts": {
+            "architecture": "x86",
+            "format": "PE"
+          },
+          "family": "separate-parser",
+          "sample": "archive-demo",
+          "subject_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "sha256": "be1578c4781c1caeea997c4f6ad7dca48bef0a94afcc79d919060001cf075d78"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-a",
+          "facts": {
+            "architecture": "x86_64",
+            "format": "PE",
+            "kind": "executable"
+          },
+          "family": "header-lineage",
+          "sample": "calc-demo",
+          "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "sha256": "3bee853e1e17c8a59913a6ebc0647e1e5cf88a041d80b52a36d61a7ad9f7c0b9"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-a-ui",
+          "facts": {
+            "architecture": "x86_64",
+            "format": "PE",
+            "kind": "executable"
+          },
+          "family": "header-lineage",
+          "sample": "calc-demo",
+          "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "sha256": "0c1565c3d40788919c413edce9528f4ecf7dea8e54bc4de9bee836d11f4629ab"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-b",
+          "facts": {
+            "architecture": "x86",
+            "format": "PE",
+            "kind": "library"
+          },
+          "family": "separate-parser",
+          "sample": "calc-demo",
+          "subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "sha256": "74d28a4ae92ae42d5e25ae940c39c1c554e695941a9808aeb6548cb8ef3ef998"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-a",
+          "facts": {
+            "architecture": "arm64",
+            "byte_order": "little",
+            "format": "ELF"
+          },
+          "family": "header-lineage",
+          "sample": "text-demo",
+          "subject_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "sha256": "74a53f62f56f682f1c6c8263577b75478ed729a2b3ebb6f1c016dc455be26d4e"
+      },
+      {
+        "normalized": {
+          "analyzer": "reporter-c",
+          "facts": {
+            "architecture": "arm64",
+            "format": "ELF"
+          },
+          "family": "format-lineage",
+          "sample": "text-demo",
+          "subject_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "sha256": "97fd835d9df5c05d75050f8a04859ae5dbf6166967fd7de0ad5faa49a806abfb"
+      }
+    ],
+    "samples": [
+      {
+        "fields": [],
+        "sample": "archive-demo",
+        "status": "identity-conflict",
+        "subject_claims": [
+          "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        ]
+      },
+      {
+        "fields": [
+          {
+            "assertion": null,
+            "candidates": [
+              {
+                "independent_votes": 1,
+                "sources": [
+                  {
+                    "analyzer": "reporter-b",
+                    "family": "separate-parser"
+                  }
+                ],
+                "value": "x86",
+                "voting_families": [
+                  "separate-parser"
+                ]
+              },
+              {
+                "independent_votes": 1,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-a-ui",
+                    "family": "header-lineage"
+                  }
+                ],
+                "value": "x86_64",
+                "voting_families": [
+                  "header-lineage"
+                ]
+              }
+            ],
+            "confidence": "disputed",
+            "conflicting_families": [],
+            "field": "architecture",
+            "reason": "Conflicting assertions require manual review; ranked votes are not a verdict."
+          },
+          {
+            "assertion": null,
+            "candidates": [],
+            "confidence": "unknown",
+            "conflicting_families": [],
+            "field": "byte_order",
+            "reason": "No analyzer reported this field."
+          },
+          {
+            "assertion": "PE",
+            "candidates": [
+              {
+                "independent_votes": 2,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-a-ui",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-b",
+                    "family": "separate-parser"
+                  }
+                ],
+                "value": "PE",
+                "voting_families": [
+                  "header-lineage",
+                  "separate-parser"
+                ]
+              }
+            ],
+            "confidence": "corroborated",
+            "conflicting_families": [],
+            "field": "format",
+            "reason": "At least two declared analyzer families independently agree."
+          },
+          {
+            "assertion": null,
+            "candidates": [
+              {
+                "independent_votes": 1,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-a-ui",
+                    "family": "header-lineage"
+                  }
+                ],
+                "value": "executable",
+                "voting_families": [
+                  "header-lineage"
+                ]
+              },
+              {
+                "independent_votes": 1,
+                "sources": [
+                  {
+                    "analyzer": "reporter-b",
+                    "family": "separate-parser"
+                  }
+                ],
+                "value": "library",
+                "voting_families": [
+                  "separate-parser"
+                ]
+              }
+            ],
+            "confidence": "disputed",
+            "conflicting_families": [],
+            "field": "kind",
+            "reason": "Conflicting assertions require manual review; ranked votes are not a verdict."
+          }
+        ],
+        "sample": "calc-demo",
+        "status": "contains-disputes",
+        "subject_claims": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      {
+        "fields": [
+          {
+            "assertion": "arm64",
+            "candidates": [
+              {
+                "independent_votes": 2,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-c",
+                    "family": "format-lineage"
+                  }
+                ],
+                "value": "arm64",
+                "voting_families": [
+                  "format-lineage",
+                  "header-lineage"
+                ]
+              }
+            ],
+            "confidence": "corroborated",
+            "conflicting_families": [],
+            "field": "architecture",
+            "reason": "At least two declared analyzer families independently agree."
+          },
+          {
+            "assertion": "little",
+            "candidates": [
+              {
+                "independent_votes": 1,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  }
+                ],
+                "value": "little",
+                "voting_families": [
+                  "header-lineage"
+                ]
+              }
+            ],
+            "confidence": "limited",
+            "conflicting_families": [],
+            "field": "byte_order",
+            "reason": "Only one analyzer family supports this assertion."
+          },
+          {
+            "assertion": "ELF",
+            "candidates": [
+              {
+                "independent_votes": 2,
+                "sources": [
+                  {
+                    "analyzer": "reporter-a",
+                    "family": "header-lineage"
+                  },
+                  {
+                    "analyzer": "reporter-c",
+                    "family": "format-lineage"
+                  }
+                ],
+                "value": "ELF",
+                "voting_families": [
+                  "format-lineage",
+                  "header-lineage"
+                ]
+              }
+            ],
+            "confidence": "corroborated",
+            "conflicting_families": [],
+            "field": "format",
+            "reason": "At least two declared analyzer families independently agree."
+          },
+          {
+            "assertion": null,
+            "candidates": [],
+            "confidence": "unknown",
+            "conflicting_families": [],
+            "field": "kind",
+            "reason": "No analyzer reported this field."
+          }
+        ],
+        "sample": "text-demo",
+        "status": "no-reported-conflict",
+        "subject_claims": [
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      }
+    ],
+    "schema": 1
+  },
+  "sha256": "5011cd62f960247e4c0d89d08d6d275e817eb12dcc6fa615fba082fa020f43ba"
+}

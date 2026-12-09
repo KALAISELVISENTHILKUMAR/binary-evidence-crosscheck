@@ -1,0 +1,33 @@
+# Binary Evidence Crosscheck
+
+When two static-analysis reports disagree, copying the first tool's conclusion into an investigation report can make an assumption look like a fact. This offline CLI compares normalized metadata assertions, groups related reports so wrappers don't add votes, preserves contradictions, and verifies a reproducible evidence package against a separately supplied digest. Unlike a build-drift tool, this project never opens the binary itself.
+
+## Setup and demo
+
+Use Python 3.10+ from the repo root. No packages, binaries, accounts, or network are needed.
+
+```sh
+python3 crosscheck.py analyze reports.json > generated-evidence.json
+python3 crosscheck.py verify reports.json generated-evidence.json --pin demo-pin.sha256
+python3 -m unittest -v
+```
+
+Try `python3 crosscheck.py analyze reports.json --require-no-conflict` to emit the evidence but exit 1 on discrepancies. Verification and input failures exit 2. Successful verification exits 0; that means integrity, not agreement. The fixture is synthetic: the sample SHA-256 strings are labels, not hashes of supplied executables.
+
+## What the demo proves
+
+- **calc-demo:** two wrappers on one parser family count once. PE format is corroborated, but x86 versus x86_64 and executable versus library stay disputed.
+- **text-demo:** aarch64 and arm64 normalize to the same assertion, independently corroborated. Byte order is only single-family evidence.
+- **archive-demo:** claimed subject hashes differ, so the system refuses to pool the reports under the same name.
+
+## Evidence design
+
+Input schema 1 is a set of report rows with sample name, claimed subject hash, analyzer name, analyzer family, and optional facts from the supported vocabulary. The tool validates identities and rejects duplicate analyzers per sample, normalizes aliases, groups by sample, and ranks each field's candidates by independent family count. A family disagreeing with itself abstains and remains visible. The result records provenance and reasons; even a majority never resolves a contradiction automatically.
+
+The digest covers normalized reports (each independently hashed), their assertion provenance, and analysis results. Its canonical serialization is sorted, compact ASCII JSON with no floats in records. Reading the source again and rebuilding the entire evidence prevents an altered report with an unchanged embedded hash from verifying. The included demo pin is for reproducibility only. For an independent integrity check, publish/store the pin separately under control of a trusted reviewer; a digest is not a signature.
+
+## Limits
+
+No actual PE/ELF parsing, execution, loading, external tool integration, or malware verdicts. Family independence and subject hashes are supplied assertions, not authenticated facts; correlated tools can still agree on a wrong answer. No claim of validating reality or recording original source bytes. The schema uses four metadata fields only.
+
+AI-assisted portfolio reference with synthetic non-executable data and local CLI tests.
