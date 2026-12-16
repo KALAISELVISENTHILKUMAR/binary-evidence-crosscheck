@@ -19,6 +19,38 @@ HEADER = b"""ELF Header:
 
 
 class StreamTest(unittest.TestCase):
+    def test_required_pin_preserves_last_valid_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            inputs = base / "reports"
+            inputs.mkdir()
+            source = inputs / "header.txt"
+            source.write_bytes(HEADER)
+            pin = hashlib.sha256(HEADER).hexdigest()
+            dest = base / "evidence.json"
+            with subprocess.Popen([sys.executable, ROOT / "stream_reports.py", "--input-dir",
+                                   inputs, "--output", dest, "--require-source-pin"],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
+                def submit(**more):
+                    request = {"format": "gnu-readelf-header", "file": "header.txt",
+                               "sample": "report", "subject_sha256": SUBJECT, **more}
+                    process.stdin.write(json.dumps(request) + "\n")
+                    process.stdin.flush()
+                    return json.loads(process.stdout.readline())
+                self.assertFalse(submit()["accepted"])
+                self.assertFalse(dest.exists())
+                self.assertFalse(submit(source_sha256=None)["accepted"])
+                self.assertTrue(submit(source_sha256=pin.upper())["accepted"])
+                before = dest.read_bytes()
+                self.assertEqual(json.loads(before)["sources"][0]["matched_source_pin"], pin)
+                source.write_bytes(HEADER + b"\n")
+                self.assertFalse(submit(source_sha256=pin)["accepted"])
+                self.assertEqual(before, dest.read_bytes())
+                self.assertTrue(submit(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest())["accepted"])
+                self.assertNotEqual(before, dest.read_bytes())
+                process.stdin.close()
+                self.assertEqual(process.wait(timeout=5), 0)
+
     def test_real_process_accept_reject_and_atomic_replace(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

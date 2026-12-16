@@ -1,6 +1,7 @@
 """Watch stdin for local report updates and atomically replace a JSON snapshot."""
 import argparse
 from hashlib import sha256
+from hmac import compare_digest
 import json
 import os
 from pathlib import Path
@@ -87,24 +88,33 @@ def atomic_report(dest, data):
             tmp.unlink(missing_ok=True)
 
 
-def process_event(event, directory):
+def process_event(event, directory, require_source_pin=False):
     if not isinstance(event, dict):
         raise ValueError("expected a JSON event object")
     format_name = event.get("format")
     source = event.get("file")
     if not portable_name(source):
         raise ValueError("source must be a single filename inside the input folder")
+    pin = event.get("source_sha256")
+    if "source_sha256" in event and (not isinstance(pin, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", pin)):
+        raise ValueError("source SHA-256 pin must be 64 hexadecimal characters")
+    if require_source_pin and pin is None:
+        raise ValueError("source SHA-256 pin required")
+    unpinned_fields = {key: value for key, value in event.items() if key != "source_sha256"}
     if format_name == "normalized":
-        expect_keys(event, ("format", "file"), "normalized event")
+        expect_keys(unpinned_fields, ("format", "file"), "normalized event")
         if not source.endswith(".json"):
             raise ValueError("normalized reports require a .json filename")
     elif format_name == "gnu-readelf-header":
-        expect_keys(event, ("format", "file", "sample", "subject_sha256"), "readelf event")
+        expect_keys(unpinned_fields, ("format", "file", "sample", "subject_sha256"), "readelf event")
         if not source.endswith(".txt"):
             raise ValueError("readelf reports require a .txt filename")
     else:
         raise ValueError("unsupported event format")
     raw = read_local(directory / source)
+    actual = sha256(raw).hexdigest()
+    if pin is not None and not compare_digest(actual, pin.lower()):
+        raise ValueError("source report SHA-256 does not match the trusted pin")
     if format_name == "normalized":
         report = normalize_report(parse(raw))
     else:
@@ -113,8 +123,10 @@ def process_event(event, directory):
             "analyzer": "gnu-readelf-header", "family": "gnu-binutils",
             "facts": readelf_facts(raw.decode("utf-8")),
         })
-    metadata = {"filename": source, "format": format_name, "raw_sha256": sha256(raw).hexdigest(),
+    metadata = {"filename": source, "format": format_name, "raw_sha256": actual,
                 "bytes": len(raw), "sample": report["sample"], "analyzer": report["analyzer"]}
+    if pin is not None:
+        metadata["matched_source_pin"] = pin.lower()
     return (report["sample"], report["analyzer"]), report, metadata
 
 
@@ -122,6 +134,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--input-dir", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--require-source-pin", action="store_true", help="Require a trusted raw report digest on each event")
     args = cli.parse_args()
     try:
         directory = args.input_dir.resolve(strict=True)
@@ -142,7 +155,7 @@ def main():
                         if tail.endswith(b"\n"):
                             break
                 raise ValueError("stdin event exceeds the byte limit")
-            key, report, metadata = process_event(parse(line), directory)
+            key, report, metadata = process_event(parse(line), directory, args.require_source_pin)
             if key in entries and entries[key][0]["family"] != report["family"]:
                 raise ValueError("an existing analyzer cannot change family")
             next_entries = {**entries, key: (report, metadata)}
